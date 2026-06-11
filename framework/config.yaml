@@ -1,0 +1,75 @@
+# ============================================================
+# SkillTraining Framework - 通用配置文件
+# ============================================================
+# 本文件定义迭代优化的所有可配参数。
+# 将这个文件复制到你的项目根目录，按需修改。
+
+project:
+  name: "my-skill-project"              # 项目名，用于 git commit 消息前缀
+  skill_dir: "src/my-skill"             # 被迭代技能目录（相对于项目根目录）
+  skill_file: "SKILL.md"                # 技能文件名
+
+paths:
+  input_dir: "data/input"               # 原始输入样本目录
+  ground_truth_dir: "data/ground-truth"  # 参照标准目录（文件名与输入一致）
+  output_dir: "data/output"             # 生成输出目录（每轮清空）
+  scores_file: "data/_scores.tsv"       # 逐样本评分细节表
+
+# ----------------------------------------------------------
+# 评分维度配置
+# ----------------------------------------------------------
+# 每个维度是一个独立指标，需在 eval-prompt.md 中定义量化标准。
+# 可以增删改维度，但修改后必须重跑 baseline。
+evaluation:
+  dimensions:
+    - name: "accuracy"                  # 维度名称
+      weight: 0.30                     # 维度内权重
+      description: "准确性"
+    - name: "completeness"
+      weight: 0.25
+      description: "完整度"
+    - name: "clarity"
+      weight: 0.15
+      description: "清晰度"
+    - name: "hallucination"
+      weight: 0.15
+      description: "幻觉控制"
+    - name: "conciseness"
+      weight: 0.10
+      description: "简洁性"
+    - name: "formatting"
+      weight: 0.05
+      description: "格式规范"
+
+  # 总分计算公式（变量可用: dimension_weighted, reference_similarity）
+  # dimension_weighted = sum(dim_i_score * dim_i_weight)
+  total_formula:
+    dimension_weight: 0.80             # 维度分权重
+    reference_similarity_weight: 0.20  # 参照相似度权重
+    reference_dimension: "reference_similarity"
+
+# ----------------------------------------------------------
+# 生成配置
+# ----------------------------------------------------------
+generation:
+  model: "gpt-4o"                       # 默认生成模型
+  base_url: "https://api.openai.com/v1" # LLM API 地址
+  max_tokens: 8192
+  temperature: 0
+  concurrency: 1                        # 并发生成数
+  retry_attempts: 5                     # 失败重试次数
+
+# ----------------------------------------------------------
+# 停止条件
+# ----------------------------------------------------------
+stop_conditions:
+  target_score: 4.9                     # 达标总分的阈值
+  no_improvement_rounds: 3              # 连续 N 轮无提升（差距 < 阈值）则停止
+  no_improvement_threshold: 0.05        # 提升阈值
+
+# ----------------------------------------------------------
+# keep/discard 判定
+# ----------------------------------------------------------
+# 本轮总分 >= 上一 keep/baseline 总分 → keep（保留修改）
+# 本轮总分 <  上一 keep/baseline 总分 → discard（回滚修改）
+# baseline 模式始终 keep，用于评分标准变更后重置基准

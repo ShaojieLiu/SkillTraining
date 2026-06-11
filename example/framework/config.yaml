@@ -1,0 +1,57 @@
+# ============================================================
+# Example: 产品描述生成优化
+# ============================================================
+# 场景：根据产品特性列表生成吸引人的产品描述。
+# 参照标准为人工撰写的高质量产品描述。
+
+project:
+  name: "product-description"
+  skill_dir: "src/product-description"
+  skill_file: "SKILL.md"
+
+paths:
+  input_dir: "data/input"
+  ground_truth_dir: "data/ground-truth"
+  output_dir: "data/output"
+  scores_file: "data/_scores.tsv"
+
+evaluation:
+  dimensions:
+    - name: "accuracy"
+      weight: 0.30
+      description: "准确性 — 特性覆盖是否完整"
+    - name: "completeness"
+      weight: 0.20
+      description: "完整度 — 是否涵盖所有必要板块（标题、卖点、规格、CTA）"
+    - name: "clarity"
+      weight: 0.15
+      description: "清晰度 — 表述是否精准、易懂"
+    - name: "hallucination"
+      weight: 0.15
+      description: "幻觉控制 — 是否编造了不存在的特性"
+    - name: "conciseness"
+      weight: 0.10
+      description: "简洁性 — 是否冗余重复"
+    - name: "formatting"
+      weight: 0.05
+      description: "格式美观 — Markdown 排版"
+    - name: "reference_similarity"
+      weight: 0.05
+      description: "参照相似度 — 与人工撰写的风格/结构相似度"
+
+  total_formula:
+    dimension_weight: 0.80
+    reference_similarity_weight: 0.20
+    reference_dimension: "reference_similarity"
+
+generation:
+  model: "gpt-4o"
+  base_url: "https://api.openai.com/v1"
+  max_tokens: 2048
+  temperature: 0.0
+  concurrency: 1
+
+stop_conditions:
+  target_score: 4.5
+  no_improvement_rounds: 3
+  no_improvement_threshold: 0.05

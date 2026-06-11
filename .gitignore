@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# Output (每轮清空，不提交)
+data/output/*
+!data/output/.gitkeep
+
+# Symlinks in example (它们指向父级 framework)
+# 生成结果和实验数据
+framework/results.tsv
